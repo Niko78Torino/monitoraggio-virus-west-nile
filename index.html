@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard WNV Europa & Italia v1.4 (AdSense)</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8268426852108056"
+     crossorigin="anonymous"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+        }
+        .metric-card {
+            background-color: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            border-left: 5px solid transparent;
+        }
+        .card-neuro { border-color: #f97316; }
+        .card-ricoveri { border-color: #ef4444; }
+        .card-casi { border-color: #3b82f6; }
+        .card-decessi { border-color: #6b7280; }
+
+        .metric-value { font-size: 2.5rem; font-weight: 800; line-height: 1; }
+        .metric-label { font-size: 1rem; font-weight: 500; color: #4b5563; }
+        .metric-icon { font-size: 1.75rem; color: #9ca3af; }
+
+        #europe-map {
+            height: 500px;
+            border-radius: 0.75rem;
+            background-color: #e5e7eb;
+            z-index: 1;
+        }
+        .spinner {
+            display: inline-block;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border-left-color: #09f;
+            animation: spin 1s ease infinite;
+            margin-left: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .table-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="text-gray-800 p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900">Dashboard Monitoraggio West Nile</h1>
+            <p id="current-date" class="text-lg text-gray-700 mt-2 font-semibold"></p>
+            <div id="last-updated" class="text-md text-gray-600 mt-1 h-6">
+                Aggiornamento in corso... <div class="spinner"></div>
+            </div>
+        </header>
+
+        <!-- Europe Map -->
+        <div class="bg-white p-4 sm:p-6 rounded-xl shadow-md mb-8">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">Mappa della Diffusione in Europa</h2>
+            <div id="europe-map"></div>
+        </div>
+
+        <!-- Italy-specific section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Italy Metrics -->
+            <div>
+                <h2 class="text-2xl font-bold mb-4 text-gray-800">Statistiche per l'Italia</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div id="card-ricoveri" class="metric-card card-ricoveri"></div>
+                    <div id="card-neuro" class="metric-card card-neuro"></div>
+                    <div id="card-casi" class="metric-card card-casi"></div>
+                    <div id="card-decessi" class="metric-card card-decessi"></div>
+                </div>
+            </div>
+
+            <!-- Affected Cities in Italy -->
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <h2 class="text-2xl font-bold mb-4 border-b pb-3 text-gray-800">Dettaglio Località Italiane Colpite</h2>
+                <div class="table-container">
+                    <table class="w-full text-left">
+                        <thead class="sticky top-0 bg-gray-100">
+                            <tr>
+                                <th class="p-2">Città/Località Colpita</th>
+                                <th class="p-2">Provincia/Territorio</th>
+                                <th class="p-2 text-center">Prima Rilevazione (Settimana)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="italy-table-body">
+                            <tr><td colspan="3" class="text-center p-4">In attesa dei dati...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-12 pt-6 border-t border-gray-200 text-center text-sm text-gray-500">
+            <div class="mb-6">
+                <a href="https://buy.stripe.com/8x25kFdwZaBu7Fe1T4djO03" target="_blank" rel="noopener noreferrer" class="inline-block bg-green-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-green-700 transition duration-300 ease-in-out shadow-md text-base">
+                    <i class="fas fa-heart mr-2"></i>Sostieni il Progetto
+                </a>
+                <p class="mt-2 text-sm text-gray-600">Una donazione per il mantenimento e lo sviluppo di questo e altri progetti.</p>
+            </div>
+            <p>&copy; 2025 Nicola Nicolaci. Tutti i diritti riservati.</p>
+            <p class="mt-1">Elaborazione a scopo informativo basata su dati ECDC e ISS.</p>
+        </footer>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<script>
+    // --- CONFIGURATION --- //
+    const ECDC_DATA_URL = `https://atlas.ecdc.europa.eu/Public/WestNileFever/UI/Data/WeeklyReport.json`;
+    const UPDATE_INTERVAL = 3600 * 1000; // 1 hour
+
+    // --- DOM ELEMENTS --- //
+    const currentDateEl = document.getElementById('current-date');
+    const lastUpdatedEl = document.getElementById('last-updated');
+    const cardRicoveriEl = document.getElementById('card-ricoveri');
+    const cardNeuroEl = document.getElementById('card-neuro');
+    const cardCasiEl = document.getElementById('card-casi');
+    const cardDecessiEl = document.getElementById('card-decessi');
+    const italyTableBodyEl = document.getElementById('italy-table-body');
+    
+    // --- LEAFLET OBJECTS --- //
+    let europeMap;
+    let affectedAreaLayer;
+    let redIcon;
+
+    // --- DATA (from official national sources, updated manually for context) --- //
+    const nationalData = {
+        totalCases: 145,
+        deaths: 12
+    };
+
+    // --- CORE LOGIC --- //
+
+    function createMetricCardHTML(value, label, iconClass, colorClass) {
+        return `<div class="flex justify-between items-start"><div><p class="metric-value ${colorClass}">${value}</p><p class="metric-label">${label}</p></div><i class="fa-solid ${iconClass} metric-icon"></i></div>`;
+    }
+
+    function setupMap() {
+        europeMap = L.map('europe-map').setView([50, 15], 4);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 10
+        }).addTo(europeMap);
+        
+        affectedAreaLayer = L.layerGroup().addTo(europeMap);
+
+        redIcon = L.icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]
+        });
+    }
+
+    async function updateDashboard() {
+        console.log('Attempting to update dashboard...');
+        lastUpdatedEl.innerHTML = 'Aggiornamento in corso... <div class="spinner"></div>';
+
+        try {
+            // FIX: Switched back to a previously working, more reliable proxy
+            const targetUrl = ECDC_DATA_URL + `?nocache=${new Date().getTime()}`;
+            const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`;
+            
+            const response = await fetch(proxyUrl, { signal: AbortSignal.timeout(25000) });
+
+            if (!response.ok) throw new Error(`Proxy server error: ${response.status}`);
+            
+            const data = await response.json();
+            if (!data.contents || data.contents.trim().startsWith('<')) {
+                 throw new Error("Invalid data format received from proxy.");
+            }
+
+            const rawData = JSON.parse(data.contents);
+            
+            // --- Process data for Europe Map ---
+            updateEuropeMap(rawData);
+
+            // --- Process data for Italy ---
+            const italyData = rawData.filter(d => d.CountryCode === 'IT');
+            const neuroInvasiveCasesItaly = italyData.filter(d => d.CaseType === 'Neuroinvasive').length;
+            
+            const locations = {};
+            italyData.forEach(d => {
+                const locationKey = d.LocationName;
+                const week = parseInt(d.YearWeekISO.split('-W')[1]);
+                if (!locations[locationKey] || week < locations[locationKey].week) {
+                    locations[locationKey] = {
+                        territory: d.Territory,
+                        week: week
+                    };
+                }
+            });
+            const italyLocationsWithDetails = Object.entries(locations)
+                .map(([name, details]) => ({ name, territory: details.territory, week: details.week }))
+                .sort((a, b) => a.name.localeCompare(b.name));
+
+            // --- Update UI ---
+            updateMetrics(neuroInvasiveCasesItaly);
+            updateItalyTable(italyLocationsWithDetails);
+            
+            const now = new Date();
+            lastUpdatedEl.innerHTML = `<strong>Ultimo aggiornamento ECDC:</strong> ${now.toLocaleTimeString('it-IT')}`;
+            console.log('Dashboard updated successfully.');
+
+        } catch (error) {
+            console.error("Update failed:", error.message);
+            lastUpdatedEl.innerHTML = `<strong class="text-red-500">Aggiornamento fallito.</strong> Si riproverà più tardi.`;
+        }
+    }
+
+    function updateEuropeMap(data) {
+        affectedAreaLayer.clearLayers();
+        data.forEach(d => {
+            if (d.Lat && d.Lon) {
+                L.marker([d.Lat, d.Lon], { icon: redIcon })
+                 .bindPopup(`<b>${d.LocationName}</b><br>${d.CountryName}`)
+                 .addTo(affectedAreaLayer);
+            }
+        });
+    }
+
+    function updateMetrics(neuroInvasiveCases) {
+        cardRicoveriEl.innerHTML = createMetricCardHTML(`~${neuroInvasiveCases}+`, 'Stima Ricoveri (IT)', 'fa-hospital-user', 'text-red-600');
+        cardNeuroEl.innerHTML = createMetricCardHTML(neuroInvasiveCases, 'Casi Neuro-invasivi (IT)', 'fa-brain', 'text-orange-600');
+        cardCasiEl.innerHTML = createMetricCardHTML(nationalData.totalCases, 'Casi Totali Nazionali (ISS)', 'fa-virus-covid', 'text-blue-600');
+        cardDecessiEl.innerHTML = createMetricCardHTML(nationalData.deaths, 'Decessi Nazionali (ISS)', 'fa-cross', 'text-gray-700');
+    }
+    
+    function updateItalyTable(locations) {
+        italyTableBodyEl.innerHTML = ''; // Clear list
+        if (locations.length === 0) {
+            italyTableBodyEl.innerHTML = '<tr><td colspan="3" class="text-center p-4">Nessuna circolazione virale attiva rilevata dall\'ECDC in Italia.</td></tr>';
+            return;
+        }
+        locations.forEach(loc => {
+            const row = italyTableBodyEl.insertRow();
+            row.innerHTML = `
+                <td class="p-2 border-t font-semibold">${loc.name}</td>
+                <td class="p-2 border-t">${loc.territory}</td>
+                <td class="p-2 border-t text-center">${loc.week}</td>
+            `;
+        });
+    }
+
+    // Initial Load & Interval
+    document.addEventListener('DOMContentLoaded', () => {
+        const now = new Date();
+        currentDateEl.textContent = now.toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+        setupMap();
+        // Set initial state from contextual data before first fetch
+        updateMetrics(59); 
+        updateDashboard(); // First fetch
+        setInterval(updateDashboard, UPDATE_INTERVAL);
+    });
+
+</script>
+
+</body>
+</html>
